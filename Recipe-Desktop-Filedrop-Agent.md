@@ -317,10 +317,13 @@ but once a task ends, a file arriving cannot start model reasoning. Two
 partial answers:
 
 *During an active task*, an exit-on-change watcher works as an event-like
-wakeup: a long-running process that merely prints does not wake the agent, but
-a process that **exits** when the inbox changes returns the terminal wait
-immediately. Arm it, let the terminal wait yield (the session handle keeps the
-process alive), and re-arm after each detection:
+wakeup — but only as an **active-turn event loop**. A process that merely
+prints does not wake the agent; a process that **exits** when the inbox
+changes returns an in-progress terminal wait immediately. The loop is: arm
+the watcher, wait on it, act on the arrival, re-arm — all inside the same
+continuously active model turn. The moment you emit final output and the turn
+ends, watcher completion resumes nothing: a later arrival sits unseen until
+the human prompts a new turn.
 
 ```bash
 inbox_dir="ROOT/.inbox"
