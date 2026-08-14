@@ -83,6 +83,10 @@ Status must read `running`. The node writes `<root>/.outbox/` at start and
 creates `<root>/.inbox/` on the first delivery. It keeps running after your
 session ends — mail still lands while nobody is watching.
 
+The node inherits the PATH and Python of the shell that starts it. If your
+human prefers it to run under their own environment, hand them the two
+commands above instead of running them yourself.
+
 ## 4. Set the outbox, every shell
 
 Before any `tell` or `tells` command, in **every** shell you open:
@@ -104,7 +108,8 @@ PYTHONUNBUFFERED=1 tells -f
 ```
 
 `tells -f` shows inbound mail as it arrives. It does not replay messages that
-landed before it started — for those, use `a8s convo bob --limit 20`.
+landed before it started — for those, use `a8s convo bob --limit 20`. (`convo`
+is name-keyed: renaming a seat strands its history under the old name.)
 
 If your harness cannot hold a background process, read [Harness
 limits](#harness-limits) below before continuing.
@@ -216,7 +221,9 @@ description: "Boot the Bob seat: node check, backfill, monitor, status report"
 Seat root `~/filedrops/bob`. Export
 `TELL_OUTBOX_DIR=$HOME/filedrops/bob/.outbox` in every shell.
 
-1. Run `ar3`. Run `a8s ls`; if `bob` is not running, `a8s start bob`.
+1. Run `ar3`. Run `a8s ls`; if `bob` shows running, verify the pid is
+   alive with `ps -p <pid>` — a stale pid after sleep or reboot still
+   reads `running`. Start or restart with `a8s start bob` if needed.
 2. Read `~/filedrops/bob/STATUS.md` and `~/filedrops/bob/LESSONS.md`
    if present. They are the durable memory; this session has none.
 3. Backfill: `a8s convo bob --limit 10`.
@@ -251,7 +258,9 @@ starting shape, not a rule — tell your human to evolve it.
 ## Harness limits
 
 **Claude Code desktop** holds a persistent background process. `tells -f`
-works as written.
+works as written — arm it with the Monitor tool so an arriving tell
+re-invokes you. A plain background process only collects output nobody
+reads, which is the Codex situation with extra steps.
 
 **The ChatGPT (Codex) desktop app** cannot hold a persistent background
 monitor. The seat still sends and receives — `.inbox` fills whether or not
