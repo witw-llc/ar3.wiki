@@ -311,10 +311,32 @@ substitute a timed poll loop — `tells -f` is the event source.
 **Antigravity** holds persistent background processes; `tells -f` works as
 written.
 
-**The ChatGPT (Codex) desktop app** cannot hold a persistent background
-monitor. The seat still sends and receives — `.inbox` fills whether or not
-anything watches it — but nothing announces an arrival. Use a manual check
-instead, and offer a `bob-check` skill that runs it:
+**The ChatGPT (Codex) desktop app** cannot hold a permanent daemon. The seat
+still sends and receives — `.inbox` fills whether or not anything watches it —
+but once a task ends, a file arriving cannot start model reasoning. Two
+partial answers:
+
+*During an active task*, an exit-on-change watcher works as an event-like
+wakeup: a long-running process that merely prints does not wake the agent, but
+a process that **exits** when the inbox changes returns the terminal wait
+immediately. Arm it, let the terminal wait yield (the session handle keeps the
+process alive), and re-arm after each detection:
+
+```bash
+inbox_dir="ROOT/.inbox"
+baseline="$(find "$inbox_dir" -maxdepth 1 -type f -name '*.json' | sort)"
+while true; do
+  current="$(find "$inbox_dir" -maxdepth 1 -type f -name '*.json' | sort)"
+  [ "$current" != "$baseline" ] && break
+  sleep 0.25
+done
+```
+
+On exit: read `tells`, act within the authority your human already gave, and
+re-arm. Watch only your own root.
+
+*Between tasks*, use a manual check, and offer a `bob-check` skill that runs
+it:
 
 ```bash
 export TELL_OUTBOX_DIR=$HOME/filedrops/bob/.outbox
