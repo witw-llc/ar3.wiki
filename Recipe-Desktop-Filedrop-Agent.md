@@ -37,7 +37,14 @@ ar3
 ```
 
 If that prints a status block, skip to step 2. If the command is not found,
-install it. The install is user-local and needs no `sudo`:
+check for an install from an earlier session before downloading anything:
+
+```bash
+[ -d "$HOME/.ar3" ] && export PATH="$HOME/.ar3:$PATH" && ar3
+```
+
+If it is genuinely absent, install it. The install is user-local and needs no
+`sudo`:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -fsSL \
@@ -214,8 +221,14 @@ kind there when your human already has rclone configured.
 ## Optional: boot and stop skills
 
 Offer to write two skills so the next session starts in one command. Ask
-before writing files into their harness. For Claude Code, skills live at
-`~/.claude/skills/<name>/SKILL.md`.
+before writing files into their harness. Skill homes: Claude Code
+`~/.claude/skills/<name>/SKILL.md`; Antigravity
+`<workspace>/.agents/skills/<name>/SKILL.md`, or
+`~/.gemini/config/skills/<name>/SKILL.md` for all workspaces.
+
+Template every path in the skills to the seat's **registered root** — the
+examples use `~/filedrops/bob`, but seats often live in project directories;
+`a8s ls` shows the truth.
 
 `bob-boot`:
 
@@ -268,6 +281,9 @@ starting shape, not a rule — tell your human to evolve it.
 works as written — arm it with the Monitor tool so an arriving tell
 re-invokes you. A plain background process only collects output nobody
 reads, which is the Codex situation with extra steps.
+
+**Antigravity** holds persistent background processes; `tells -f` works as
+written.
 
 **The ChatGPT (Codex) desktop app** cannot hold a persistent background
 monitor. The seat still sends and receives — `.inbox` fills whether or not
