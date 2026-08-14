@@ -16,7 +16,8 @@ The agent does the rest. When it finishes you have:
 
 - a named seat with its own mailbox on disk
 - a running node that keeps delivering mail even when nobody watches
-- a live inbox monitor in the session
+- a live inbox monitor in the session, where the harness supports one —
+  on the ChatGPT (Codex) app, a manual check instead (see Harness limits)
 - an offer of `<name>-boot` and `<name>-stop` skills for next time
 
 ---
@@ -70,7 +71,9 @@ a8s ls
 ```
 
 `a8s ls` must list `bob` with definition `filedrop`. If the name is already
-taken, ask your human which seat is theirs before touching it.
+taken, check its registered root, definition, and status first — it may
+already be the right seat, needing nothing but a start. Ask your human
+before changing anything; never re-register a working seat.
 
 ## 3. Start the node
 
@@ -95,8 +98,10 @@ Before any `tell` or `tells` command, in **every** shell you open:
 export TELL_OUTBOX_DIR=$HOME/filedrops/bob/.outbox
 ```
 
-It must be the `.outbox` directory itself, not the parent root. The wrong value
-stamps your mail as another seat — the classic "messages from myself" failure.
+It must be the `.outbox` directory itself, not the parent root, and under the
+root you actually registered in step 2 — the examples assume `~/filedrops/bob`,
+but any registered root works. The wrong value stamps your mail as another
+seat — the classic "messages from myself" failure.
 
 ## 5. Arm the inbox monitor
 
@@ -128,8 +133,10 @@ Body on stdin with a quoted `<<'EOF'` delimiter keeps the shell out of the
 message — `$`, backticks and backslashes arrive byte-exact. Put detail in an
 attachment rather than inline: `tell <recipient> --attach /abs/detail.md - <<'EOF'`.
 
-Report the result to your human and stop. Delivery is asynchronous and may take
-minutes; a reply is never owed.
+Report the result to your human and stop. A clean exit means the envelope
+entered the network — local enqueue, nothing more (see "Exit 0 is not proof
+of delivery" below). Delivery is asynchronous and may take minutes; a reply
+is never owed.
 
 ## 7. How to operate the seat
 
