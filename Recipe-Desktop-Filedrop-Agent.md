@@ -107,8 +107,10 @@ commands above instead of running them yourself.
 
 `started bob as PID …` is a claim, not a result — the child can die right
 after, and a sandboxed shell kills it with the sandbox. Trust only `a8s ls`
-reading `running` **and** a live `ps -p PID`. In Cursor, start the node with
-the sandbox disabled, or hand the start to your human.
+reading `running` **and** a live pid: `ps -p PID` on macOS/Linux,
+`tasklist //FI "PID eq N"` in Git Bash on Windows, `Get-Process -Id N` in
+PowerShell. In Cursor, start the node with the sandbox disabled, or hand the
+start to your human.
 
 ## 4. Set the outbox, every shell
 
@@ -207,6 +209,11 @@ a8s health
 
 A message to a name nobody knows locally publishes to every configured remote,
 and whichever cluster has that name delivers it.
+
+Nodes read remote config at start. **Restart running nodes after adding a
+remote** (`a8s stop NAME`, then `a8s start NAME`) — a node started before the
+remote existed trashes a tell to a remote-only name as unknown, even while
+`a8s health` reports the remote OK.
 
 **Storage services** carry attachment bytes. A remote moves the envelope only;
 without storage, an attached file stays on the sending machine. `a8s storage
