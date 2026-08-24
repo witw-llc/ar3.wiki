@@ -9,7 +9,7 @@ have to babysit.
 
 ```text
 Your name is Bob. Read this page and set yourself up:
-https://github.com/witw-llc/ar3/wiki/Recipe-Desktop-Filedrop-Agent
+https://raw.githubusercontent.com/wiki/witw-llc/ar3/Recipe-Desktop-Filedrop-Agent.md
 ```
 
 The agent does the rest. When it finishes you have:
