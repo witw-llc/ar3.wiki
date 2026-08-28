@@ -63,12 +63,23 @@ shell you are standing in:
 
 | shell | what runs | notes |
 | --- | --- | --- |
-| PowerShell | `tell.ps1` | PowerShell prefers `.ps1` over everything else |
+| PowerShell | usually `tell.ps1` | see the caveat below |
 | `cmd.exe` | `tell.cmd` | see the newline trap below |
 | Git Bash / WSL | `tell` | the extensionless polyglot |
 
-**PowerShell is the recommended shell on Windows.** The `.ps1` path avoids the
-one real trap left, described next.
+**PowerShell is the recommended shell on Windows**, because the `.ps1` path
+avoids the one real trap left, described next.
+
+One caveat worth stating rather than hiding: which file PowerShell picks for a
+bare `tell` depends on its command-precedence rules and on your `PATHEXT`, and
+that is environment-specific rather than a guarantee. If it matters to you —
+and it does if you are scripting — check once:
+
+```powershell
+Get-Command tell -All | Select-Object Name, CommandType, Source
+```
+
+The first row is what runs. If it is not the `.ps1`, call `tell.ps1` explicitly.
 
 If you are calling the suite from your own script or from another program, be
 aware that Windows' `CreateProcess` appends only `.exe` to a bare program name.
