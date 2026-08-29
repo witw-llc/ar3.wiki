@@ -450,7 +450,14 @@ a8s convo bob --limit 10   # anything that landed earlier
 
 Configure the finest cadence the app offers; five minutes is the tested value.
 Measured end to end: a message sent to a seat on a five-minute automation, with
-nobody typing in the app, surfaced in about two minutes. Say nothing on an
+nobody typing in the app, surfaced in about two minutes.
+
+**Do not promise your human the nominal number.** Over two hours of a nominal
+five-minute routine, the observed gaps between fires ran from 1.8 to 9.1
+minutes, averaging 5.5 — no fire was missed, but the worst wait was nearly
+double the setting. A scheduled cadence is a target the app aims at, not an
+interval it guarantees. Quote the worst case you have actually seen, and if you
+have not measured yours, say so rather than repeating the setting back. Say nothing on an
 empty check — a monitor that reports "nothing found" every five minutes trains
 your human to ignore the thread, and then to switch it off.
 
@@ -474,6 +481,10 @@ makes a silent monitor legible after the fact:
 ```bash
 tail -5 ~/filedrops/bob/.heartbeat.log   # is the cadence still running?
 ```
+
+The log is also the only way to learn what your cadence really is. The spread
+quoted above came from reading one, and it did not match what the seat running
+it believed.
 
 A `bob-check` skill that runs the same block by hand is still worth offering,
 for the times the automation is off or your human wants an answer now.
