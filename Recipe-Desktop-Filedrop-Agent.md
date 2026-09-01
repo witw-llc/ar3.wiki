@@ -34,7 +34,7 @@ If your harness gates shell commands behind a permission allowlist, get `ar3`,
 `a8s`, `tell` and `tells` approved before you run anything — otherwise the very
 first command stalls on a prompt your human may never see.
 
-Then check whether The Ark is installed:
+Then check whether ar3 is installed:
 
 ```bash
 ar3
