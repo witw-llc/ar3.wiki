@@ -36,8 +36,8 @@ less of it.
 
 **The lieutenant seat.** One agent, standing between the executive and the team.
 It owns disposition: whether work is ready, whether the result matches the plan,
-and what the executive is asked to decide. It writes no product code and makes
-no product calls.
+and what the executive is asked to decide. It writes no product code, no
+documentation, and no wiki pages, and it makes no product calls.
 
 Four things travel **down**: direction, meaning what to build and what good
 means; locks, because a plan becomes a contract only when the executive locks
@@ -61,7 +61,8 @@ neither, the lieutenant should have decided it. Ceremony that puts the executive
 on a mechanical step is a defect in the loop, not deference.
 
 The loop in one sentence: the lieutenant drives the team to certified, visually
-proven completion, and hands the executive the few decisions only an owner makes.
+proven completion, and hands the executive the few decisions only a human owner
+can make.
 
 ## 3. Hard gates, reserved to the executive, forever
 
@@ -139,7 +140,7 @@ section adds the loop half.
 | Identity | Who the seat is, and the rules that outlive a conversation | Touched only when a standing rule changes; identity churn is a smell |
 | Live state | Where we left off, what is in flight, what waits on the executive | Replaced **whole** at every stop, never appended |
 | Lessons | What cost real time, or drew a correction | Appended, then curated; not hoarded |
-| Goal | The standing objective and the living checklist | Read **first** on every boot, and after every compaction |
+| Goal | The standing objective and the living checklist | Read **first** on every boot, and after every compaction; written at every stop |
 
 The goal file exists because a phase that lived only in a mockup was lost with
 the conversation, and the milestone closed without it. **Scope exists only when
@@ -151,10 +152,13 @@ sequence.
 
 1. Read the goal file, then the other three seat files.
 2. Verify the node is running. Flag it if not. Do not fix it.
-3. Arm the inbox monitor, prove it is running, then backfill what was missed.
-4. Verify the live-state file against the world before you repeat its claims.
-5. Process any voice or mail inbox, and fold it into the report.
-6. Write the boot report and stop.
+3. Arm the inbox monitor, and prove it is running.
+4. Backfill what was missed. The arming comes first, because a message that
+   lands in the gap joins the monitor's opening baseline and wakes nobody.
+5. Verify the live-state file's claims against the record — the tracker, the
+   branch, the inbox — before you repeat any of them.
+6. Process any voice or mail inbox, and fold it into the report.
+7. Write the boot report and stop.
 
 The report has exactly three sections, in this order:
 
@@ -170,16 +174,21 @@ Waiting on you      — each item with a recommendation attached
 for every background task. Push every durable fact to its home: artifacts onto
 the issue, gaps found in passing filed as issues, executive rulings landed
 somewhere durable, files moved out of the scratchpad. Rewrite the live-state file
-whole. Append to lessons. Stop the monitor. Sign off short.
+whole. Append to lessons. **Update the goal file and its living checklist, and
+the durable checklist comment on the plan-of-record issue, in the same sitting**
+— a checklist read on every boot and written on none rots from the day it is
+created. Stop the monitor. Sign off short.
 
 Between milestones, every seat removes its transient files. A seat's durable
-state is a few megabytes. One measurement found seats holding 487 MB, of which
-under 10 MB was durable. Dispatch owns the pass; the lieutenant verifies the size.
+state is a few megabytes. One team measured its seats holding 487 MB, of which
+under 10 MB was durable; treat that as a starting point and measure your own.
+Dispatch owns the pass; the lieutenant verifies the size.
 
 ## 6. Cadence
 
 **Drumbeat.** A builder posts one line about every 30 minutes while work is in
-flight, and the watch seat probes after 45 minutes of silence. **Probes demand
+flight, and the watch seat probes after 45 minutes of silence. Those two numbers
+are one team's measured starting points, not a law. **Probes demand
 observables**: a pushed commit, an exact HEAD, named remaining gaps. Status prose
 without a pushed commit proves nothing. **Push is the checkpoint**, because
 locally green is a verification state and not a delivery state. Three hours of
@@ -209,8 +218,8 @@ Run every milestone through these nine steps, in order:
 2. **The contract is a durable page.** The tracker milestone points at it. After
    the lock, that page is the acceptance record.
 3. **Turn the locked page into tagged issues.** Dispatch and the lead do this;
-   the lead writes the work orders. One issue is a chunk a builder can own. The
-   estimate is written only after the issues exist.
+   the lead writes the work orders. One issue is a big chunk a builder can own.
+   The estimate is written only after the issues exist.
 4. **The checklist is "are all milestone issues closed", and nothing else.** A
    new requirement becomes another tagged issue.
 5. **Few batch pull requests.** Merging closes issues.
@@ -235,11 +244,29 @@ between milestones take no tag, and must not steal from the live milestone.
 **Certification binds to an exact commit with run proof.** A pre-read starts with
 continuous-integration state at that commit, and ends with a full acceptance-item
 walk: one observable check per named item, with layout and order claims verified
-against the rendered result rather than against the design. A pre-gate is not a
-pass, and a light-tier green is not a heavy-gate green.
+against the rendered result rather than the model. Climb all three rungs: a
+pre-gate is not a pass, a pass is not a fold, and a push-tier green is not a
+heavy-gate green. The middle rung is what stops a certifier folding a gate on a
+pass.
 
 **The tracker is the record**, and the seat files are an index into it. Dispatch
 messages are transport. A verdict that exists only in a message did not happen.
+
+### The change register
+
+Every production infrastructure change gets an index row, and every change-set
+gets an event page. Five rules make the register trustworthy:
+
+1. **Link to evidence, never restate it.** One contradiction with a system of
+   record costs the reader trust in every other row.
+2. **Append only.** A wrong entry gets a new correcting row.
+3. **Timestamps come from resource metadata**, not from recollection.
+4. **A gaps section is mandatory.** A register listing only successes is a
+   marketing document.
+5. **One row is one authorization**, however many resources moved.
+
+Write while the detail is live. **Publish the predicted change count before every
+apply**, so every change leaves a prediction-and-outcome pair behind it.
 
 ## 8. The quality loop
 
@@ -258,6 +285,14 @@ Four rules keep this off the treadmill:
 - Treat demo data as product surface.
 - Run a critic early, on the first finished slice.
 
+**Comment hygiene is the worked example of that first rule.** A review round
+keeps finding the same defect: code comments carrying provenance — issue numbers,
+spec names, work-order tags, review-round markers, change receipts. The
+construction rule states the constraint in plain domain language and puts the
+provenance in the commit message, where it belongs. A lint script in the push
+tier enforces the mechanical part, and the class cannot recur. Every finding
+class you meet twice deserves the same treatment.
+
 Perfect is the enemy of good: the train ships, polish continues after publish.
 
 ## 9. Delegation and capacity
@@ -270,8 +305,12 @@ Model capacity is a budget. Spend it deliberately.
   runs, sweeps, and summarization go to the cheaper model; architecture, review,
   and analysis go to the expensive one. Skip delegation only when the work is
   smaller than the delegation prompt.
-- **Batch the sweeps.** One adversarial sweep per group or milestone, never per
-  item. A persona panel runs at gates only.
+- **Batch work orders.** Group the work you dispatch, and run one adversarial
+  sweep per group or milestone, never per item. A persona panel runs at gates
+  only.
+- **Research off the paid path.** Deep research goes to a separate tool, off the
+  metered path. Research to the evidence, not to the executive's stated lean: a
+  study that confirms the lean because the lean was stated is worth nothing.
 - **One writer per worktree.** Never two writers in one checkout. Commit and push
   early, and stage explicit paths rather than the whole tree.
 - **Keep the vocabulary plain**: gate, pass, hold until green, skeptical re-read,
@@ -287,10 +326,14 @@ Model capacity is a budget. Spend it deliberately.
   traffic goes where delivery can be seen; anything that must not be lost goes
   to the durable channel. Silence on a lagging channel is lag, not loss, so do
   not re-send in a panic.
+- **One named time zone, on every surface.** Every time the loop writes or says
+  carries the same named zone. Convert a transport stamp to that zone before you
+  reason about it and before you report it. Seats sit on different clocks, and an
+  unconverted stamp turns "this morning" into an argument.
 
 ## 10. What this loop does not solve
 
-Six gaps. Read them before you claim the loop is finished:
+Seven gaps. Read them before you claim the loop is finished:
 
 - **The executive's time is not measured.** Every rule claims to save it, and
   nothing counts it: no number for how many decisions were made this week, how
@@ -309,10 +352,16 @@ Six gaps. Read them before you claim the loop is finished:
 - **Evidence transport is unsolved.** The executive needs a self-contained
   document; the agent cannot attach more than tens of kilobytes; shared-drive
   copies leave no delivery signal. No path is both self-contained and cheap.
+- **Tool-state hygiene has no automation.** Seats accumulate session transcripts,
+  attachments, and packet copies until somebody measures them. The cleanup pass
+  is a checklist item owned by a person; nothing enforces it, and nothing reports
+  size on a schedule.
 - **Written gates are not enforced gates.** With no required reviews on the main
-  branch, the whole structure rests on seats choosing to hold it. And the loop
-  has run under one executive only, so which parts are the pattern and which
-  parts fit one person is not yet known.
+  branch, the whole structure rests on seats choosing to hold it.
+
+One more thing is unknown rather than unsolved: the loop has run under one
+executive only, so which parts are the pattern and which parts fit one person is
+not yet established.
 
 ## Quick reference
 
@@ -329,7 +378,7 @@ THE FOUR SEAT FILES
   identity    changes only when a standing rule changes
   live state  replaced whole at every stop
   lessons     appended and curated
-  goal        read first on boot, and after every compaction
+  goal        read first on boot, written at every stop
 
 THE BOOT REPORT
   Where we left off · Next actions · Waiting on you
@@ -343,7 +392,7 @@ THE THREE ATTESTATIONS (in order, each with its citation)
 **Top traps:** a mechanical step named to the executive; a status line with no
 pushed commit; a scope item that lives only in a plan document; an attestation
 with no citation; a silent edit to a locked page; two writers in one checkout; a
-check that is always red.
+check that is always red; a time written without its named zone.
 
 Seat mechanics live in [Recipe: Desktop Filedrop
 Agent](Recipe-Desktop-Filedrop-Agent); router, remotes and storage live in the
