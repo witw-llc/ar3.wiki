@@ -563,10 +563,16 @@ baseline="$(find "$inbox_dir" -maxdepth 1 -type f -name '*.json' | sort)"
 while true; do
   date >> $HOME/filedrops/bob/.heartbeat.log
   current="$(find "$inbox_dir" -maxdepth 1 -type f -name '*.json' | sort)"
-  [ "$current" != "$baseline" ] && { a8s convo bob --limit 10; break; }
+  [ "$current" != "$baseline" ] && { echo "inbox changed"; break; }
   sleep 300
 done
 ```
+
+The watcher detects and exits; it reads nothing. Reading belongs after the
+wake, in the order section 5 fixed: re-arm, prove the new watcher running, then
+`a8s convo bob --limit 10` to pick up the arrival. A watcher that runs the
+backfill itself reads before anything is re-armed, and the next tell lands in
+the gap.
 
 One measured arrival on that cadence reached the seat in about three minutes.
 That is one sample, not an interval — tell your human you check **every few
