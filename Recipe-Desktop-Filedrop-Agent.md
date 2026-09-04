@@ -161,7 +161,9 @@ PYTHONUNBUFFERED=1 tells -f
 `tells -f` prints inbound mail as it arrives, and **how you watch it decides
 whether you ever see it.** A plain background process reports to you only when
 it *exits*; until then arriving tells collect in an output file nobody reads,
-and you answer them hours late or not at all. Arm your harness's live,
+and you answer them hours late or not at all. The symptom is a seat that
+keeps needing a nudge: if someone has to tell you to check your inbox, your
+monitor is exit-only, whatever it looks like. Arm your harness's live,
 per-line monitoring facility on that stream instead, so each printed line
 re-invokes you: in Claude Code the `Monitor` tool, held open for the whole
 session; in Cursor the output-notification hook. On a harness with no such
