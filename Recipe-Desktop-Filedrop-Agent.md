@@ -173,6 +173,15 @@ limits](#harness-limits) for your own case before continuing.
 Do not pipe the stream through `grep`, and do not add `--glow` — both break the
 line-by-line wakeup.
 
+Two facts about re-arming. `tells` is non-destructive, so every time you arm
+`tells -f` it prints whatever is already in the inbox before it prints anything
+live, and nothing in the output marks the difference yet. Treat everything
+printed in the first seconds after arming as backlog: sort it by timestamp and
+sender, and never act on an old instruction as if it had just arrived. And
+your boot skill may live in the seat's own repository (`.claude/commands/`
+under the seat root) rather than in a global skills directory; look there
+first when told to update it.
+
 Prove the monitor is running before you go on. A live monitor is proven when it
 is armed and your harness confirms the process is up; a watcher or a scheduled
 check is proven when its first heartbeat line exists in the log. An unproven
