@@ -339,7 +339,7 @@ baked into the file:
     "limit": 20
   },
   "pause": 5,
-  "max_wake_seconds": 120
+  "max_wake_seconds": 180
 }
 ```
 
@@ -356,8 +356,13 @@ a8s start bob
 ### 6. The wake script
 
 The single hard requirement your human will state, in some form: **it runs on
-every message, so it must be harmless to run constantly.** Four guards do that
-work — a lock, a cooldown, a status check, and honest exit codes.
+every message, so it must be harmless to run constantly.** Three guards do that
+work — a lock, a cooldown, and honest exit codes.
+
+Harmless is not the same as silent. Every skip you add is a message nobody
+reads, because the mail is only surfaced by the turn the poke starts. So a
+poke is never dropped: inside the cooldown it waits out the remainder and
+then fires.
 
 `~/agents/bob-sentinel/wake.sh`:
 
@@ -374,7 +379,7 @@ SESSION="${DEVIN_SESSION_ID:?set DEVIN_SESSION_ID}"
 ORG="${DEVIN_ORG_ID:?set DEVIN_ORG_ID}"
 API="${DEVIN_API_BASE:-https://api.devin.ai}"
 KEY_FILE="${DEVIN_API_KEY_FILE:-$HOME/.config/devin/api-key}"
-COOLDOWN="${DEVIN_WAKE_COOLDOWN:-120}"
+COOLDOWN="${DEVIN_WAKE_COOLDOWN:-60}"
 STATE="${DEVIN_WAKE_STATE:-$HOME/agents/bob-sentinel/state}"
 PROMPT="${DEVIN_WAKE_PROMPT:-You have mail. Run ~/agents/bob/boot.sh, then read the digest and answer anything addressed to you.}"
 
@@ -394,11 +399,12 @@ if [ -z "$KEY" ]; then log "no api key"; exit 1; fi
 if ! mkdir "$LOCK" 2>/dev/null; then log "skip: poke in flight"; exit 0; fi
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
-# Rate limit.
+# Rate limit by delaying, never by dropping.
 if [ -f "$STAMP" ]; then
   age=$(( $(date +%s) - $(cat "$STAMP") ))
   if [ "$age" -lt "$COOLDOWN" ]; then
-    log "skip: poked ${age}s ago"; exit 0
+    log "defer $(( COOLDOWN - age ))s: poked ${age}s ago"
+    sleep $(( COOLDOWN - age ))
   fi
 fi
 
@@ -411,8 +417,6 @@ except Exception: print(""); raise SystemExit
 print("%s/%s" % (d.get("status") or "", d.get("status_detail") or ""))' 2>/dev/null)"
 
 case "$status" in
-  running/working)
-    log "skip: already working"; date +%s > "$STAMP"; exit 0 ;;
   */out_of_credits|*/out_of_quota|*/no_quota_allocation|*/payment_declined|*usage_limit_exceeded)
     log "skip: suspended for quota ($status)"; date +%s > "$STAMP"; exit 0 ;;
 esac
@@ -447,10 +451,16 @@ Why each guard exists:
 | Guard | Failure it prevents |
 |---|---|
 | Lock directory | Two messages landing together firing two pokes |
-| Cooldown | A chatty hour turning into a poke per message |
-| `running/working` check | Interrupting a session that is already busy |
+| Cooldown, by sleeping | A chatty hour turning into a poke per message |
 | Quota statuses | Hammering an account that cannot start work anyway |
 | Exit 1 only on API failure | Dropping mail when the network blips |
+
+Note what is *not* here: a check that skips when the session is already
+working. It looks polite and it loses messages. A message posted to a busy
+session is queued and read at the next turn boundary, so poking is both safe
+and necessary — mail that arrives while the agent is mid-task has nothing else
+to surface it once the task ends. Keep `max_wake_seconds` in the definition
+comfortably above the cooldown, or the router kills the script mid-sleep.
 
 Exit codes are the contract with a8s: `0` releases the envelope, nonzero leaves
 it for retry on the router's own backoff. A script that exits 0 on a failed API
@@ -479,7 +489,9 @@ daemon. Long autonomous work still belongs in one long session.
 
 **A dead sentinel is a silent failure.** If the always-on box goes down, mail
 queues at the broker and nobody rings the bell. Watch its heartbeat the way you
-watch the seat's.
+watch the seat's, and start its router from the init system (systemd, launchd)
+rather than a login shell — an unattended reboot for updates is the common way
+this box goes quiet without anyone noticing.
 
 **The session id is mortal.** When your human starts a fresh session, the
 sentinel keeps poking the old one. Make updating that id part of starting a new
