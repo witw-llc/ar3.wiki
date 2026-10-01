@@ -453,8 +453,9 @@ is whatever `a8s ls` reports, and the outbox is always that root plus
    every team message, send a `tell` question to the authoritative seat
    about any message you cannot place, and record read / processed /
    replied / pending. Never leave a message waiting for your human.
-5. Recipe check, at most once every 7 days (the last check date is in
-   `STATUS.md`). Hash the page this seat was set up from:
+5. Recipe check, at least once every 7 days: run it when the last check
+   date in `STATUS.md` is 7 or more days old, or missing. Hash the page
+   this seat was set up from:
    `curl -fsSL https://raw.githubusercontent.com/wiki/witw-llc/ar3/Recipe-Desktop-Filedrop-Agent.md | shasum -a 256`
    (`sha256sum` on Linux). Same hash as `STATUS.md`: record today's date
    and go on. Different hash: read the page, update this skill and
@@ -499,12 +500,14 @@ sits beside them and changes only when your human says so. This is a starting
 shape, not a rule — tell your human to evolve it.
 
 **The recipe check keeps a seat current without anyone telling it to re-read
-this page.** When you write the skills, record this page's hash and today's
+this page.** It is a standing duty: at least once every 7 days, with nobody
+asking. When you write the skills, record this page's hash and today's
 date in `STATUS.md`, so the first check has something to compare. The check
-rides on a wake the seat already has — boot, or the heartbeat of a scheduled
-seat — and adds none of its own. It applies operating mechanics only: how the
-monitor is armed, how backfill runs, the shape of the memory files and the
-skills. Merge a change into the skills rather than copying the template over
+rides on a wake the seat already has — boot, the heartbeat of a scheduled
+seat, or, for a seat that stays up longer than a week, the first message it
+handles after the seventh day — and adds none of its own. It applies operating
+mechanics only: how the monitor is armed, how backfill runs, how a message is
+processed and answered, the shape of the memory files and the skills. Merge a change into the skills rather than copying the template over
 them, so your human's own settings — cadence, contacts, command limits —
 survive. A changed page never widens what `AUTHORITY.md` allows, adds a
 recipient, or touches credentials; propose any such change to your human
@@ -539,7 +542,9 @@ picks by its own wake capability — never by the product it sounds closest to.
 The rules for a scheduled cadence — five minutes as the default,
 "every few minutes" as what you tell your human, no report to your human on an
 empty check, and a heartbeat line on every fire — are written once in the
-Codex entry below and apply to every one of them.
+Codex entry below and apply to every one of them. A scheduled seat also runs
+the recipe check from the boot skill on the first fire after the last check
+turns 7 days old.
 
 **Scheduled-wake harnesses read with the cursor.** A scheduled check never
 runs plain `tells`: it waits with no time limit for the next arrival and
